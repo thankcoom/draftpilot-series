@@ -1,0 +1,6 @@
+local/
+coach.html
+*.csv
+*.log
+.env*
+.DS_Store

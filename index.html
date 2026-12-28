@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DraftPilot • Coach desk</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a111a;color:#f3f6fa;font:15px/1.48 system-ui}main{max-width:1330px;margin:auto;padding:0 4vw 48px}header,.line,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:21px 0;border-bottom:1px solid #2c3848}header b{font-size:21px;letter-spacing:-.6px}header b:before{content:'◩';color:#58e2bb;margin-right:9px}nav{gap:18px}a{color:#86dbff;text-decoration:none}a:hover{text-decoration:underline}small,label,th{font:600 11px/1.5 ui-monospace,monospace;letter-spacing:1.3px;text-transform:uppercase;color:#97b0c5}small.live{color:#65e5bd}h1{font-size:clamp(34px,5vw,60px);letter-spacing:-2px;margin:0;line-height:1.16}h2{font-size:21px;letter-spacing:-.5px;margin:2px 0 10px}p{margin:6px 0;color:#a9bdd1}#mast{padding:32px 0 22px}button,select,input,textarea{font:inherit;color:inherit;border:1px solid #344456;border-radius:7px;background:#141f2d;padding:10px 14px;cursor:pointer}button:hover,select:hover{border-color:#66dfc6}button.primary{background:#6de7c4;color:#07221c;font-weight:700}#filters{display:grid;grid-template-columns:1.5fr repeat(4,1fr) auto;gap:10px;align-items:end}select,input{min-width:0;width:100%;display:block;margin-top:6px;font:500 14px system-ui;letter-spacing:0;color:#eff7ff}article,.panel{background:#111e2c;border:1px solid #26394e;border-radius:13px;padding:20px;min-width:0}section{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:15px 0}.feature{grid-template-columns:1.35fr 1fr}.hero{background:linear-gradient(110deg,#113332,#13202d);border-color:#2b514d}.number{font-size:32px;letter-spacing:-1px;line-height:1.2;font-weight:700;margin:9px 0}.green{color:#6de7c4}.gold{color:#ffc982}strong{color:white}#metrics{grid-template-columns:repeat(4,1fr)}.meter{height:5px;border-radius:4px;background:#24364a;overflow:hidden;margin:6px 0 13px}.meter i{display:block;height:100%;background:#6de7c4}.ban i{background:#ffb57d}.open i{background:#78bfff}.row{font-size:14px;gap:6px}.row span{font-variant-numeric:tabular-nums;color:#afc6d9}.hint{font-size:13px;color:#9bb2c7;margin:0 0 15px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}td,th{text-align:left;border-bottom:1px solid #263748;padding:10px 12px 10px 0}.scroll{overflow:auto;max-height:390px}th{position:sticky;top:0;background:#111e2c}textarea{width:100%;resize:vertical;cursor:text;margin:12px 0}footer{margin:26px 0;color:#839eb7;font-size:13px}.pair{margin:14px 0}.chip{padding:4px 9px;background:#20334b;border-radius:4px;font-size:12px}#warning{color:#ffce8d}details{padding:10px 0}summary{cursor:pointer;color:#9ed8ff}#replay{margin-top:20px}
+@media(max-width:880px){#filters,#metrics,section,.feature{grid-template-columns:1fr 1fr}#ranks article:last-child{grid-column:1/-1}}
+@media(max-width:560px){section,.feature,#filters{grid-template-columns:1fr}article,.panel{padding:14px}#metrics{gap:6px}.number{font-size:26px}}@media print{body,article,.panel,header,th{background:white!important;color:black}button,nav,.scroll,footer{display:none}*{color:black!important}section{break-inside:avoid}}
+</style>
+<main>
+<header><b>DraftPilot <small> / Coach desk</small></b><nav><a href="#review">Match log</a><a href="#replay">Series replay</a><a href="preview.html">Draft lab ↗</a></nav></header>
+<div class="line" id="mast"><div><small class="live">SIMULATION · FICTIONAL DATA &nbsp; / &nbsp; Offline scouting</small><h1 id="heading"></h1><p id="period"></p></div><button id="download" class="primary">Export scout brief ↓</button></div>
+<div id="filters"></div>
+<section id="metrics"></section>
+<section class="feature"><article class="hero"><small class="live">Draft meeting &nbsp; / &nbsp; First pick</small><h2 id="question"></h2><p id="finding"></p><p id="warning"></p></article><article><small>Most played by role</small><div id="roles"></div></article></section>
+<section id="ranks"></section>
+<article id="review"><div class="line"><h2>Match log</h2><input type="search" id="find" placeholder="Find champion, player or game" aria-label="Filter match log" style="max-width:270px"></div><p id="matched" class="hint"></p><div class="scroll"><table><thead><tr><th>Date / Game</th><th>Patch</th><th>Opponent</th><th>Side</th><th>Result</th><th>Picks in order</th><th>Bans</th><th>Game ID</th></tr></thead><tbody id="log"></tbody></table></div>
+<label for="notes">Coach notes · included in export</label><textarea rows="2" id="notes" placeholder="Which trade-off would you test in scrims?"></textarea></article>
+<article id="replay"><small class="live">Practice replay · Summit held last pick in Game 4</small>
+<h2>Change one pick. Check Game 5 coverage.</h2>
+<p>Try Amber instead of Vale, then ban Flint in the lab. The first nine picks stay fixed. Choose a same-role alternative played by Summit before this series. Compare a hypothetical decider even if the series ended in four.</p>
+<label>Minimum prior Summit games per champion in that role<select id="threshold"><option>1</option><option selected>2</option><option>3</option></select></label><section><label>Practice series<select id="match"></select></label><label>Alternative<select id="alt"></select></label><div style="align-self:end"><button class="primary" id="launch">Compare in Draft lab →</button></div></section>
+<div id="evidence"></div><p id="context"></p></article>
+<footer><details><summary>Method, data and limits</summary><p id="method"></p><p>All teams, results and champions in this interactive exercise are invented.</p></details>
+DraftPilot is an independent analysis tool. Riot Games does not endorse it. All opinions belong to the authors. League of Legends and related trademarks belong to Riot Games, Inc.</footer>
+</main>
+<script>const games=[{"id":"demo-0","date":"2026-05-01 12:00:00","game":1,"patch":"A","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Blue","first":1,"win":0,"picks":["Vale","Pine","Muse","Jet","Amber"],"roles":["Vale","Pine","Muse","Jet","Amber"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Harbor","side":"Red","first":0,"win":1,"picks":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"roles":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"players":["Harbor A","Harbor B","Harbor C","Harbor D","Harbor E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-1","date":"2026-05-02 12:00:00","game":1,"patch":"A","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Red","first":0,"win":0,"picks":["Flint","Oak","Wave","Lake","Vale"],"roles":["Flint","Oak","Wave","Lake","Vale"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Delta","side":"Blue","first":1,"win":1,"picks":["Beacon1","Wavelet1","Wind1","Forest1","Stone1"],"roles":["Beacon1","Wavelet1","Wind1","Forest1","Stone1"],"players":["Delta A","Delta B","Delta C","Delta D","Delta E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-2","date":"2026-05-03 12:00:00","game":1,"patch":"A","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Blue","first":1,"win":0,"picks":["Vale","Oak","Wave","Jet","Brook"],"roles":["Vale","Oak","Wave","Jet","Brook"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Delta","side":"Red","first":0,"win":1,"picks":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"roles":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"players":["Delta A","Delta B","Delta C","Delta D","Delta E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-3","date":"2026-05-04 12:00:00","game":1,"patch":"A","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Red","first":0,"win":1,"picks":["Flint","Pine","Muse","Lake","Cove"],"roles":["Flint","Pine","Muse","Lake","Cove"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Harbor","side":"Blue","first":1,"win":0,"picks":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"roles":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"players":["Harbor A","Harbor B","Harbor C","Harbor D","Harbor E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-4","date":"2026-05-05 12:00:00","game":1,"patch":"A","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Blue","first":1,"win":1,"picks":["Vale","Pine","Muse","Jet","Amber"],"roles":["Vale","Pine","Muse","Jet","Amber"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Delta","side":"Red","first":0,"win":0,"picks":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"roles":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"players":["Delta A","Delta B","Delta C","Delta D","Delta E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-5","date":"2026-05-06 12:00:00","game":1,"patch":"A","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Red","first":0,"win":0,"picks":["Flint","Oak","Wave","Lake","Vale"],"roles":["Flint","Oak","Wave","Lake","Vale"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Delta","side":"Blue","first":1,"win":1,"picks":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"roles":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"players":["Delta A","Delta B","Delta C","Delta D","Delta E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-6","date":"2026-05-07 12:00:00","game":1,"patch":"A","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Blue","first":1,"win":0,"picks":["Vale","Oak","Wave","Jet","Brook"],"roles":["Vale","Oak","Wave","Jet","Brook"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Harbor","side":"Red","first":0,"win":1,"picks":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"roles":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"players":["Harbor A","Harbor B","Harbor C","Harbor D","Harbor E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-7","date":"2026-05-08 12:00:00","game":1,"patch":"A","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Red","first":0,"win":0,"picks":["Flint","Pine","Muse","Lake","Cove"],"roles":["Flint","Pine","Muse","Lake","Cove"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Delta","side":"Blue","first":1,"win":1,"picks":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"roles":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"players":["Delta A","Delta B","Delta C","Delta D","Delta E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-8","date":"2026-05-09 12:00:00","game":1,"patch":"B","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Blue","first":1,"win":1,"picks":["Vale","Pine","Muse","Jet","Amber"],"roles":["Vale","Pine","Muse","Jet","Amber"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Delta","side":"Red","first":0,"win":0,"picks":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"roles":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"players":["Delta A","Delta B","Delta C","Delta D","Delta E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-9","date":"2026-05-10 12:00:00","game":1,"patch":"B","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Red","first":0,"win":1,"picks":["Flint","Oak","Wave","Lake","Vale"],"roles":["Flint","Oak","Wave","Lake","Vale"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Harbor","side":"Blue","first":1,"win":0,"picks":["Beacon1","Wavelet1","Wind1","Forest1","Stone1"],"roles":["Beacon1","Wavelet1","Wind1","Forest1","Stone1"],"players":["Harbor A","Harbor B","Harbor C","Harbor D","Harbor E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-10","date":"2026-05-11 12:00:00","game":1,"patch":"B","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Blue","first":1,"win":0,"picks":["Vale","Oak","Wave","Jet","Brook"],"roles":["Vale","Oak","Wave","Jet","Brook"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Delta","side":"Red","first":0,"win":1,"picks":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"roles":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"players":["Delta A","Delta B","Delta C","Delta D","Delta E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-11","date":"2026-05-12 12:00:00","game":1,"patch":"B","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Red","first":0,"win":0,"picks":["Flint","Pine","Muse","Lake","Cove"],"roles":["Flint","Pine","Muse","Lake","Cove"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Delta","side":"Blue","first":1,"win":1,"picks":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"roles":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"players":["Delta A","Delta B","Delta C","Delta D","Delta E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-12","date":"2026-05-13 12:00:00","game":1,"patch":"B","split":"Spring","prior":[],"teams":[{"name":"Summit","side":"Blue","first":1,"win":0,"picks":["North1","Trail1","Crest1","Rain1","Light1"],"roles":["North1","Trail1","Crest1","Rain1","Light1"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Delta","side":"Red","first":0,"win":1,"picks":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"roles":["Stone1","Forest1","Wind1","Wavelet1","Beacon1"],"players":["Delta A","Delta B","Delta C","Delta D","Delta E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-13","date":"2026-05-14 12:00:00","game":2,"patch":"B","split":"Spring","prior":["demo-12"],"teams":[{"name":"Summit","side":"Red","first":0,"win":1,"picks":["North2","Trail2","Crest2","Rain2","Light2"],"roles":["North2","Trail2","Crest2","Rain2","Light2"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Delta","side":"Blue","first":1,"win":0,"picks":["Stone2","Forest2","Wind2","Wavelet2","Beacon2"],"roles":["Stone2","Forest2","Wind2","Wavelet2","Beacon2"],"players":["Delta A","Delta B","Delta C","Delta D","Delta E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-14","date":"2026-05-15 12:00:00","game":3,"patch":"B","split":"Spring","prior":["demo-12","demo-13"],"teams":[{"name":"Summit","side":"Blue","first":1,"win":1,"picks":["North3","Trail3","Crest3","Rain3","Light3"],"roles":["North3","Trail3","Crest3","Rain3","Light3"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Delta","side":"Red","first":0,"win":0,"picks":["Stone3","Forest3","Wind3","Wavelet3","Beacon3"],"roles":["Stone3","Forest3","Wind3","Wavelet3","Beacon3"],"players":["Delta A","Delta B","Delta C","Delta D","Delta E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]},{"id":"demo-15","date":"2026-05-16 12:00:00","game":4,"patch":"B","split":"Spring","prior":["demo-12","demo-13","demo-14"],"teams":[{"name":"Summit","side":"Red","first":0,"win":0,"picks":["North4","Trail4","Crest4","Rain4","Vale"],"roles":["North4","Trail4","Crest4","Rain4","Vale"],"players":["Summit A","Summit B","Summit C","Summit D","Summit E"],"bans":["Ash0","Mist0","Sun0","Dew0","Ivy0"]},{"name":"Delta","side":"Blue","first":1,"win":1,"picks":["Stone4","Forest4","Wind4","Wavelet4","Beacon4"],"roles":["Stone4","Forest4","Wind4","Wavelet4","Beacon4"],"players":["Delta A","Delta B","Delta C","Delta D","Delta E"],"bans":["Ash1","Mist1","Sun1","Dew1","Ivy1"]}]}],sourceHash="demo-1"
+const positions=['Top','Jungle','Mid','Bot','Support']
+function observations(games){
+ const index=new Map(games.map(g=>[g.id,g]))
+ return games.flatMap(g=>{
+  const prior=g.prior.map(id=>index.get(id))
+  if(prior.some(p=>!p||p.date>=g.date)) throw Error('Invalid chronology')
+  const spent=prior.flatMap(h=>h.teams.flatMap(t=>t.picks))
+  if(g.teams.some(t=>t.picks.some(p=>spent.includes(p))))throw Error('Series reuse '+g.id)
+  return g.teams.map((t,i)=>({...t,id:g.id,date:g.date,game:g.game,patch:g.patch,split:g.split,
+    vs:g.teams[1-i].name,spent,opposingBans:g.teams[1-i].bans}))
+ })
+}
+function ranks(rows,get){
+ const counts=new Map()
+ for(const row of rows)for(const key of new Set(get(row)))if(key)counts.set(key,(counts.get(key)||0)+1)
+ return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))
+}
+function eligible(g,p){
+ return g.first===1 && !g.spent.includes(p) && !g.bans.slice(0,3).includes(p) && !g.opposingBans.slice(0,3).includes(p)
+}
+function summarize(rows){
+ const first=rows.filter(r=>r.first)
+ const opens=ranks(first,g=>[g.picks[0]]).map(([name,n])=>({
+  name,n,available:first.filter(g=>eligible(g,name)).length
+ }))
+ return {opens,first:first.length,picks:ranks(rows,g=>g.picks),bans:ranks(rows,g=>g.bans),wins:rows.filter(g=>g.win).length}
+}
+function replay(games,id,minGames=1){
+ const g=games.find(g=>g.id===id)
+ const c=g.teams.find(t=>t.name==='Summit'),opp=g.teams.find(t=>t!==c)
+ if(!c||c.first||g.game!==4)throw Error('Expected a Summit last pick in G4')
+ const prior=g.prior.map(key=>games.find(t=>t.id===key))
+ const nine=[...c.picks.slice(0,4),...opp.picks]
+ const actual=c.picks[4],role=c.roles.indexOf(actual)
+ const unavailable=new Set([...prior.flatMap(x=>x.teams.flatMap(t=>t.picks)),...nine,...c.bans,...opp.bans,actual])
+ const past=games.filter(x=>x.date<prior[0].date).flatMap(x=>x.teams.filter(t=>t.name==='Summit'))
+ const pools=positions.map((_,i)=>ranks(past,t=>[t.roles[i]]).filter(([,n])=>n>=minGames).map(([p])=>p))
+ const alternatives=pools[role].filter(p=>!unavailable.has(p))
+ return {pools,alternatives,actual,role,through:prior[0].date,history:past.length,
+  scenario:alternative=>{
+   if(!alternatives.includes(alternative))throw Error('Unavailable alternative')
+   return [...pools,...prior.map(x=>x.teams.flatMap(t=>t.picks)),nine,[actual],[alternative]].map(row=>row.join(', ')).join('\n')
+  }}
+}
+
+const el=id=>document.getElementById(id)
+function put(parent,tag,text,cls=''){
+ const element=document.createElement(tag)
+ element.className=cls
+ element.textContent=text
+ parent.append(element)
+ return element
+}
+function setOptions(select,values){
+ select.replaceChildren()
+ for(const value of values)put(select,'option',value)
+}
+const rows=observations(games),sorted=items=>[...new Set(items)].sort()
+const filters={}
+for(const [label,values] of Object.entries({
+ Opponent:sorted(rows.map(t=>t.name)).filter(x=>x!=='Summit'),
+ Stage:['All stages','Lock-In','Spring','Summer'],
+ Patch:['All patches',...sorted(games.map(g=>g.patch))],
+ Series:['All games','Game 1','Game 2','Game 3+','Game 4+'],
+ Matchup:['All rivals','vs Summit']
+})){
+ const sel=put(put(el('filters'),'label',label),'select','')
+ sel.name=label
+ setOptions(sel,values)
+ filters[label]=sel
+ sel.onchange=()=>{el('find').value='';render()}
+}
+filters.Opponent.value='Delta'
+put(el('filters'),'button','Reset').onclick=()=>{
+ for(const s of Object.values(filters))s.selectedIndex=0
+ filters.Opponent.value='Delta'
+ el('find').value=''
+ render()
+}
+let subset=[],summary=''
+const notes=new Map()
+let selected=''
+function render(){
+ const [team,stage,patch,series,vs]=Object.values(filters).map(s=>s.value)
+ const key=[team,stage,patch,series,vs].join(' / ')
+ if(selected)notes.set(selected,el('notes').value)
+ selected=key
+ el('notes').value=notes.get(key)||''
+ subset=rows.filter(g=>g.name===team&&(stage==='All stages'||stage===g.split)&&(patch==='All patches'||patch===g.patch)
+   &&(series==='All games'||(series.includes('+')?g.game>=Number(series[5]):g.game===Number(series[5])))
+   &&(vs==='All rivals'||g.vs==='Summit'))
+ const {opens,first,picks,bans,wins}=summarize(subset)
+ const n=subset.length,head=subset.filter(r=>r.vs==='Summit')
+ el('heading').textContent='Scout '+team
+ el('period').textContent=n?subset[0].date.slice(0,10)+' — '+subset.at(-1).date.slice(0,10)+'   ·   '+key.split(' / ').slice(1).join('   /   '):'No games match these filters. Broaden the selection.'
+ const metrics=el('metrics')
+ metrics.replaceChildren()
+ for(const [label,value,caption] of [['Games',n,'of '+games.length+' league games'],['Record',wins+'–'+(n-wins),'wins / losses'],['First pick',first,'drafts with priority'],['Against Summit',head.length,head.filter(r=>r.win).length+' wins by '+team]]){
+  const card=put(metrics,'article','')
+  put(card,'small',label)
+  put(card,'div',value,'number')
+  put(card,'p',caption,'hint')
+ }
+ const lead=opens[0]
+ el('question').textContent=lead?'Is '+lead.name+' worth a first-phase ban?':'No first-pick sample'
+ el('finding').textContent=lead?team+' opened with '+lead.name+' in '+lead.n+' of '+first+' first-pick drafts. After removing earlier series locks and the first three bans per team, it was available in '+lead.available+'. Compare denying it with preparing a trade.':'Try another stage or patch. No estimate is available.'
+ el('warning').textContent=first<10?'Thin sample · fewer than ten first-pick drafts.':'Click a champion to check the underlying match log.'
+ const roleBox=el('roles')
+ roleBox.replaceChildren()
+ positions.forEach((role,i)=>{
+   const top=ranks(subset,g=>[g.roles[i]])[0]
+   const line=put(roleBox,'div','','row')
+   put(line,'span',role)
+   put(line,'strong',top?top[0]+' · '+top[1]+'/'+n:'—')
+ })
+ el('ranks').replaceChildren()
+ for(const [name,list,total,cls,caption] of [
+  ['Picks',picks,n,'','Share of games'],
+  ['Bans',bans,n,'ban','Issued by '+team+' · all phases'],
+  ['First selections',opens.map(o=>[o.name,o.n,o.available]),first,'open','Count / available first-pick drafts']
+ ]){
+  const box=put(el('ranks'),'article','')
+  put(box,'h2',name)
+  put(box,'p',caption,'hint')
+  if(!list.length)put(box,'p','No observations')
+  for(const [pick,count,den=total] of list.slice(0,6)){
+   const line=put(box,'div','','row')
+   const b=put(line,'button',pick,'chip')
+   b.onclick=()=>{el('find').value=pick;log();el('review').scrollIntoView({behavior:'smooth'})}
+   put(line,'span',count+'/'+den+' · '+Math.round(100*count/den)+'%')
+   put(put(box,'div','','meter '+cls),'i','').style.width=(100*count/den)+'%'
+  }
+ }
+ summary=[key,el('period').textContent,'Record '+wins+'–'+(n-wins),el('finding').textContent,el('warning').textContent,roleBox.innerText,el('ranks').innerText].join('\n')
+ log()
+}
+function log(){
+ const q=el('find').value.trim().toLowerCase()
+ const results=subset.filter(g=>[g.id,...g.bans,...g.picks,...g.players].some(x=>x.toLowerCase().includes(q)))
+ el('matched').textContent=results.length+' of '+subset.length+' games · Search filters this table only. ★ = first selection. Hover picks for player assignments.'
+ el('log').replaceChildren()
+ for(const g of results.slice().reverse()){
+  const tr=put(el('log'),'tr','')
+  for(const text of [g.date.slice(0,10)+' · G'+g.game,g.patch,g.vs,g.side,g.win?'W':'L',(g.first?'★ ':'')+g.picks.join('  ·  '),g.bans.map(b=>b||'—').join('  ·  '),g.id]){
+   const td=put(tr,'td',text,text==='W'?'green':text==='L'?'gold':'')
+   td.title=g.players.map((p,i)=>p+' · '+g.roles[i]).join('\n')
+  }
+ }
+}
+el('find').oninput=log
+el('download').onclick=()=>{
+ const body=['DraftPilot • Synthetic series',summary,'Coach notes',el('notes').value,'All filtered game IDs',subset.map(g=>g.id).join(', '),'Source: invented training fixture · '+sourceHash].join('\n\n')
+ const a=document.createElement('a')
+ a.download='draftpilot-scout.txt'
+ a.href=URL.createObjectURL(new Blob([body],{type:'text/plain'}))
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+const matches=games.filter(g=>g.game===4&&g.teams.some(t=>t.name==='Summit'&&!t.first))
+setOptions(el('match'),matches.map(g=>g.date.slice(0,10)+' · vs '+g.teams.find(t=>t.name!=='Summit').name))
+function prepare(){
+ const game=matches[el('match').selectedIndex]
+ const replayInfo=replay(games,game.id,Number(el('threshold').value))
+ setOptions(el('alt'),replayInfo.alternatives)
+ el('context').textContent='Actual last pick · '+replayInfo.actual+' ('+positions[replayInfo.role]+'). Pool built from '+replayInfo.history+' Summit games before '+replayInfo.through+'. No future games used. Availability is inferred from team history, not player proficiency.'
+ const proof=el('evidence')
+ proof.replaceChildren()
+ for(const key of [...game.prior,game.id]){
+  const g=games.find(m=>m.id===key)
+  const tr=put(proof,'div','','row pair')
+  put(tr,'small','G'+g.game)
+  for(const t of g.teams.slice().sort((a,b)=>a.name==='Summit'?-1:1)) put(tr,'span',t.name+' · '+t.picks.join(', '))
+ }
+ el('launch').onclick=()=>{
+  const scenario=replayInfo.scenario(el('alt').value)
+  location.href='preview.html#'+encodeURIComponent(JSON.stringify({version:1,scenario,bans:[]}))
+ }
+}
+el('threshold').onchange=prepare
+el('match').onchange=prepare
+el('method').textContent=games.length+' fictional practice games. Each game is counted once. First pick uses the source flag independently of map side. Ranked by count, ties alphabetically. A blank ban is treated as no recorded ban. Game 3+ groups games 3–5. Replays have separate controls.'
+prepare()
+render()
+</script></html>

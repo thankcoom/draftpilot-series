@@ -1,0 +1,14 @@
+<problems is_local_tool="true">
+<problem>
+  <file>file://$PROJECT_DIR$/ingest.py</file>
+  <line>34</line>
+  <module>src</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ingest.py" />
+  <problem_class id="PyShadowingNamesInspection" severity="WEAK WARNING" attribute_key="INFO_ATTRIBUTES">Shadowing names from outer scopes</problem_class>
+  <description>Shadows name 'g' from outer scope</description>
+  <highlighted_element>g</highlighted_element>
+  <language>Python</language>
+  <offset>26</offset>
+  <length>1</length>
+</problem>
+</problems>

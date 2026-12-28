@@ -1,0 +1,137 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DraftPilot · Game five</title>
+<style>
+*{box-sizing:border-box}body{background:#0a1623;color:#f4f8fb;font:16px/1.5 system-ui;margin:auto;padding:5vw;max-width:1120px}
+header,section,.row{display:flex;align-items:center;justify-content:space-between;gap:16px}header{border-bottom:1px solid #314254;padding-bottom:16px}small,header{font:600 12px monospace;color:#94b6cc;letter-spacing:1px;text-transform:uppercase}
+strong{color:#6ce9c2}h1{font-size:clamp(32px,5vw,56px);line-height:1.08;letter-spacing:-.04em;margin:44px 0 14px}p{color:#b6cbd9}button{background:#15283b;color:white;border:1px solid #39536a;border-radius:8px;padding:12px 18px;font:inherit;cursor:pointer}button[aria-pressed=true]{border-color:#6ce9c2;color:#6ce9c2}nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}section{align-items:stretch}article{background:#112336;flex:1;padding:24px;border-radius:14px}h2{margin:6px 0 16px;font-size:24px}.row{padding:9px 0;border-top:1px solid #2a4053;text-transform:capitalize}.bad{color:#ffb48a}footer{margin-top:30px;color:#96aec2;font-size:14px}@media(max-width:660px){section{display:grid}header{flex-wrap:wrap}article{padding:18px}}
+textarea{width:100%;background:#07111d;color:#def2ff;border:1px solid #39536a;padding:14px;line-height:1.7;border-radius:8px}summary{cursor:pointer;color:#6ce9c2}details{margin:20px 0}article{min-width:0;overflow-wrap:anywhere}#brief{border-left:3px solid #6ce9c2;padding:12px 18px;background:#112c34}#error{color:#ffb48a}button:hover{border-color:white}button:disabled{opacity:.5}section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:660px){section{grid-template-columns:1fr}}@media print{nav,details,button{display:none}}
+</style>
+<header><b>DraftPilot / Series lab</b><span id="status">BO5 · Synthetic fixture</span></header>
+<h1>Protect the Game 5 lineup.</h1>
+<p>Compare two final picks in Game 4. Test which roles break first when the opponent targets your remaining pool.</p>
+<details id="panel"><summary>Edit series and role pools</summary>
+<p>One comma-separated list per line. Lines 1–5 are Game 5 pools for top, jungle, mid, bot and support. Lines 6–8 are the ten picks from each previous game. Line 9 holds nine Game 4 picks. Lines 10–11 are the alternatives for the last slot. Use legal picks for each branch.</p>
+<textarea id="data" aria-label="Draft scenario" rows="11" spellcheck="false"></textarea>
+<nav><button id="apply">Compare picks</button><button id="reset">Restore sample</button></nav><div id="error" role="alert"></div></details>
+<small>Game 5 · Select up to five bans available against both plans</small>
+<p id="counter" aria-live="polite"></p><nav id="controls"></nav><section id="cards" aria-live="polite"></section>
+<p id="brief"></p><nav><button id="export">Download coach brief</button><button id="save">Save scenario</button><button id="load">Open scenario</button></nav>
+<input hidden id="file" type="file" accept=".json,application/json"><p id="notice" role="status"></p>
+<footer>Hard Fearless · Both teams’ picks are locked across games. Previous bans expire. Each champion covers one role. Minimum bans measure roster coverage only. No win-rate prediction or legal draft order validation. Inputs stay on this device.</footer>
+<script>
+/* CORE */
+const $=id=>document.getElementById(id)
+const sample=['Flex, Top A','Flex, Jungle A, Reserve','Mid A, Mid B','Bot A, Bot B','Support A, Support B',
+ ...[1,2,3].map(g=>Array.from({length:10},(_,i)=>'G'+g+'P'+(i+1)).join(', ')),
+ 'Jungle A, A, B, C, D, E, F, G, H','Reserve','Alternative'].join('\n')
+let report='', session=''
+function add(parent,tag,text){
+ const el=document.createElement(tag)
+ el.textContent=text
+ parent.append(el)
+ return el
+}
+function show(restored){
+ try{
+  const plans=compare($('data').value)
+  $('status').textContent=$('data').value===sample?'BO5 · Synthetic fixture':'BO5 · Custom scenario'
+  $('error').textContent=''
+  $('panel').open=false
+  const buttons=$('controls')
+  buttons.replaceChildren()
+  const options=[...new Set(Object.values(plans[0].pool).flat())].filter(p=>plans.every(plan=>!plan.locked.has(p)))
+  const scenario=$('data').value
+  const stack=[restored??(scenario===sample?['Flex']:[])]
+  function draw(){
+   const bans=stack[stack.length-1]
+   session=JSON.stringify({version:1,scenario,bans},null,2)
+   $('notice').textContent=''
+   $('counter').textContent=bans.length+' / 5 banned · '+(bans.join(' + ')||'None')
+   undo.disabled=stack.length===1
+   clear.disabled=!bans.length
+   choices.forEach((b,i)=>{
+    const active=bans.includes(options[i])
+    b.setAttribute('aria-pressed',String(active))
+    b.disabled=!active && bans.length===5
+   })
+   const cards=$('cards')
+   cards.replaceChildren()
+   const scores=plans.map(({pick,pool,locked},i)=>{
+    const exclusions=new Set(locked)
+    for(const ban of bans) exclusions.add(ban)
+    const team=lineup(pool,exclusions)
+    const {cost,group,available,example}=pressure(pool,exclusions)
+    const card=add(cards,'article','')
+    add(card,'small','Plan '+(i?'B':'A')+' · Pick '+pick)
+    const title=add(card,'h2',team?cost+' more ban'+(cost===1?'':'s')+' to break':'Lineup blocked')
+    if(!team) title.className='bad'
+    if(team) for(const role of roles) add(add(card,'div',role+' '),'strong',team[role]).parentElement.className='row'
+    add(card,'p','Pressure on '+group.join(' + ')+'. '+(available.length?available.join(', '):'No champions left')+' for '+group.length+' role(s).')
+    if(cost===1 && bans.length<5){
+     const threats=Object.values(team).filter(name=>!lineup(pool,new Set([...exclusions,name])))
+     add(card,'p','Every single ban that breaks this lineup · '+threats.join(' / ')).className='bad'
+    } else if(cost) add(card,'strong',cost>5-bans.length?'Survives all remaining bans in this model.':'Example ban set · '+example.join(' + '))
+    else if(!team) {
+     const relief=minimumBanRelief(pool,locked,bans)
+     add(card,'strong',relief?'Counterfactual · Remove these simulated bans to restore coverage: '+relief.join(' + '):'Already blocked before bans. Change a projected pick or expand the role pool.')
+    }
+    return cost
+   })
+   $('brief').textContent=scores[0]===scores[1]?(scores[0]?'Equal resilience. Use matchup preference to decide.':'Neither plan works. Revisit earlier picks.'):plans[Number(scores[1]>scores[0])].pick+' preserves more Game 5 options. Compare that benefit with the Game 4 matchup.'
+   report=[$('status').textContent,'Opponent bans · '+(bans.join(', ')||'None'),$('brief').textContent,...Array.from(cards.children,c=>c.innerText),'Scenario',scenario].join('\n\n')
+  }
+  const clear=add(buttons,'button','Clear bans')
+  const undo=add(buttons,'button','Undo')
+  clear.onclick=()=>{stack.push([]);draw()}
+  undo.onclick=()=>{if(stack.length>1)stack.pop();draw()}
+  const choices=options.map(name=>{
+   const button=add(buttons,'button',name)
+   button.onclick=()=>{
+    const last=stack[stack.length-1]
+    if(last.includes(name)) stack.push(last.filter(p=>p!==name))
+    else if(last.length<5) stack.push([...last,name])
+    draw()
+   }
+   return button
+  })
+  draw()
+  $('save').disabled=$('export').disabled=false
+ }catch(e){$('error').textContent=e.message+' Showing last valid comparison.'; $('save').disabled=$('export').disabled=true}
+}
+function download(content,type,name){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(new Blob([content],{type}))
+ a.download=name
+ a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+$('export').onclick=()=>download(report,'text/plain','draftpilot-brief.txt')
+$('save').onclick=()=>{
+ if(new Blob([session]).size>65536){$('notice').textContent='Scenario exceeds 64 KB. Shorten the role lists.';return}
+ download(session,'application/json','draftpilot-game5.json')
+}
+$('load').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+ const file=$('file').files[0]
+ if(!file)return
+ try {
+  if(file.size>65536)throw Error('File exceeds 64 KB.')
+  const {scenario,bans}=parseSession(await file.text())
+  $('data').value=scenario
+  show(bans)
+  $('notice').textContent='Restored scenario and '+bans.length+' bans.'
+ }catch(e){$('notice').textContent=e.message+' Current draft unchanged.'}
+ finally{$('file').value=''}
+}
+$('data').oninput=()=>{$('save').disabled=$('export').disabled=true; $('error').textContent='Compare picks to apply changes before exporting.'}
+$('apply').onclick=()=>show()
+$('reset').onclick=()=>{$('data').value=sample;show()}
+$('reset').onclick()
+if(typeof location!=='undefined' && location.hash.length>1){
+ try{
+  const {scenario,bans}=parseSession(decodeURIComponent(location.hash.slice(1)))
+  $('data').value=scenario
+  show(bans)
+  $('notice').textContent='Imported draft. Check prior picks and role assumptions before use.'
+ }catch(e){$('notice').textContent='Could not import this scenario. Showing sample.'}
+}
+</script></html>

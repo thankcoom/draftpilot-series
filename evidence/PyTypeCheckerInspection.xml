@@ -1,0 +1,25 @@
+<problems is_local_tool="true">
+<problem>
+  <file>file://$PROJECT_DIR$/ingest.py</file>
+  <line>50</line>
+  <module>src</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ingest.py" />
+  <problem_class id="PyTypeCheckerInspection" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Incorrect type</problem_class>
+  <description>Expected type 'SupportsIndex | slice', got 'str' instead</description>
+  <highlighted_element>'date'</highlighted_element>
+  <language>Python</language>
+  <offset>67</offset>
+  <length>6</length>
+</problem><problem>
+  <file>file://$PROJECT_DIR$/ingest.py</file>
+  <line>50</line>
+  <module>src</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ingest.py" />
+  <problem_class id="PyTypeCheckerInspection" severity="WARNING" attribute_key="WARNING_ATTRIBUTES">Incorrect type</problem_class>
+  <description>Expected type 'SupportsIndex | slice', got 'str' instead</description>
+  <highlighted_element>'date'</highlighted_element>
+  <language>Python</language>
+  <offset>95</offset>
+  <length>6</length>
+</problem>
+</problems>

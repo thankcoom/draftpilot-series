@@ -1,0 +1,58 @@
+<problems is_local_tool="true">
+<problem>
+  <file>file://$PROJECT_DIR$/ingest.py</file>
+  <line>24</line>
+  <module>src</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ingest.py" />
+  <problem_class id="SpellCheckingInspection" severity="TYPO" attribute_key="TYPO">Typo</problem_class>
+  <description>Typo: In word 'gameid'</description>
+  <highlighted_element>gameid</highlighted_element>
+  <language>Python</language>
+  <offset>29</offset>
+  <length>6</length>
+</problem><problem>
+  <file>file://$PROJECT_DIR$/ingest.py</file>
+  <line>30</line>
+  <module>src</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ingest.py" />
+  <problem_class id="SpellCheckingInspection" severity="TYPO" attribute_key="TYPO">Typo</problem_class>
+  <description>Typo: In word 'datacompleteness'</description>
+  <highlighted_element>datacompleteness</highlighted_element>
+  <language>Python</language>
+  <offset>23</offset>
+  <length>16</length>
+</problem><problem>
+  <file>file://$PROJECT_DIR$/ingest.py</file>
+  <line>47</line>
+  <module>src</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ingest.py" />
+  <problem_class id="SpellCheckingInspection" severity="TYPO" attribute_key="TYPO">Typo</problem_class>
+  <description>Typo: In word 'byrole'</description>
+  <highlighted_element>byrole</highlighted_element>
+  <language>Python</language>
+  <offset>12</offset>
+  <length>6</length>
+</problem><problem>
+  <file>file://$PROJECT_DIR$/ingest.py</file>
+  <line>51</line>
+  <module>src</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ingest.py" />
+  <problem_class id="SpellCheckingInspection" severity="TYPO" attribute_key="TYPO">Typo</problem_class>
+  <description>Typo: In word 'teamname'</description>
+  <highlighted_element>teamname</highlighted_element>
+  <language>Python</language>
+  <offset>28</offset>
+  <length>8</length>
+</problem><problem>
+  <file>file://$PROJECT_DIR$/ingest.py</file>
+  <line>58</line>
+  <module>src</module>
+  <entry_point TYPE="file" FQNAME="file://$PROJECT_DIR$/ingest.py" />
+  <problem_class id="SpellCheckingInspection" severity="TYPO" attribute_key="TYPO">Typo</problem_class>
+  <description>Typo: In word 'playername'</description>
+  <highlighted_element>playername</highlighted_element>
+  <language>Python</language>
+  <offset>38</offset>
+  <length>10</length>
+</problem>
+</problems>

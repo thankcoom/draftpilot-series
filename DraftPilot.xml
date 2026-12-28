@@ -1,0 +1,7 @@
+<profile version="1.0">
+  <option name="myName" value="DraftPilot"/>
+  <inspection_tool class="PyUnboundLocalVariable" enabled="true" level="ERROR" enabled_by_default="true"/>
+  <inspection_tool class="PyUnreachableCode" enabled="true" level="WARNING" enabled_by_default="true"/>
+  <inspection_tool class="PyUnusedLocal" enabled="true" level="WARNING" enabled_by_default="true"/>
+  <inspection_tool class="PyPep8Inspection" enabled="true" level="WARNING" enabled_by_default="true"/>
+</profile>
